@@ -5,16 +5,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const taskInput = document.getElementById('task-input');
     const taskList = document.getElementById('task-list');
 
-    function addTask() {
-        const taskText = taskInput.value.trim();
+    function loadTasks() {
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks.forEach(taskText => addTask(taskText, false));
+    }
 
-        if (taskText === "") {
-            alert("Please enter a task!");
+    function addTask(taskText, save = true) {
+        if (!taskText || taskText.trim() === "") {
+            if (save) alert("Please enter a task!");
             return;
         }
 
+        const trimmedText = taskText.trim();
+
         const li = document.createElement('li');
-        li.textContent = taskText;
+        li.textContent = trimmedText;
 
         const removeBtn = document.createElement('button');
         removeBtn.textContent = "Remove";
@@ -22,20 +27,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         removeBtn.onclick = () => {
             taskList.removeChild(li);
+
+            const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            const updatedTasks = storedTasks.filter(task => task !== trimmedText);
+            localStorage.setItem('tasks', JSON.stringify(updatedTasks));
         };
 
         li.appendChild(removeBtn);
 
         taskList.appendChild(li);
 
-        taskInput.value = '';
+        if (save) taskInput.value = '';
+
+        if (save) {
+            const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            storedTasks.push(trimmedText);
+            localStorage.setItem('tasks', JSON.stringify(storedTasks));
+        }
     }
 
-    addButton.addEventListener('click', addTask);
+    addButton.addEventListener('click', () => addTask(taskInput.value));
 
     taskInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') {
-            addTask();
-        }
+        if (event.key === 'Enter') addTask(taskInput.value);
     });
+
+    loadTasks();
 });
